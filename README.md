@@ -1,0 +1,46 @@
+# Hindi / Hinglish TTS Bootcamp — Fixing IndicF5's Failure Modes
+
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![TTS](https://img.shields.io/badge/TTS-IndicF5-ff6f00)
+![Hindi](https://img.shields.io/badge/Language-Hindi%20%7C%20Hinglish-138808)
+
+My submission for a text-to-speech bootcamp built on **IndicF5**, a flow-matching TTS model for Indian languages.
+The task: measure where the model fails on Hindi and Hinglish text, fix it without retraining, and make it faster.
+Everything is done in the **text frontend**, in plain Python rules.
+
+## Results (validation set, seed 0)
+
+| Stage | What changed | CER ↓ | Speaker SIM ↑ |
+|---|---|:---:|:---:|
+| Task 1 | IndicF5 baseline | 0.241 | 0.830 |
+| Task 2 | + number, date, ₹ and abbreviation normalization | 0.123 | 0.837 |
+| Task 3 | + English-to-Devanagari transliteration for Hinglish | **0.065** | **0.838** |
+| Task 4 | Task 3 with half the flow-matching steps (32 → 16) | 0.074 | — |
+
+- **Overall CER down 73 %** (0.241 → 0.065) with voice similarity unchanged
+- **Hard items (numbers, dates, currency): CER 0.455 → 0.099** after normalization
+- **Hinglish items: CER 0.302 → 0.069** (77 % relative) after transliteration
+- **1.89× faster synthesis** (575 s → 305 s) while staying within the 1.2× CER ceiling
+
+## What I built
+
+- **[`code/normalize.py`](code/normalize.py)** — rule-based `normalize(text)`: Indian-system number words
+  (lakh / crore / hazar), dates, ₹ amounts with paise, decimals, and letter-by-letter abbreviations (RBI, GST, ATM).
+  All 8 hard validation items normalize to an exact match of the spoken form.
+- **[`code/translit.py`](code/translit.py)** — rule-based `translit_text(text)`: rewrites English words inside Hindi
+  sentences into Devanagari with spelling rules (consonant clusters, magic-e, silent letters, anusvara, c/g softness)
+  instead of a lookup table, so it generalizes beyond the words it was built from.
+- Error tagging, a control run to separate Task 2's and Task 3's effects, and timing under identical conditions.
+
+## Read more
+
+| File | Contents |
+|---|---|
+| [`idea.md`](idea.md) | The Task 3 idea: failure targeted, method, prediction vs result |
+| [`report.md`](report.md) | Analysis: which items improved, why SIM barely moved, what to try next |
+| [`results.json`](results.json) | All submitted numbers |
+| [`code/README.md`](code/README.md) | Exact reproduction commands for every task, plus disclosed deviations |
+| [`predictions/`](predictions/) | Generated audio and intermediate CSVs |
+
+The bootcamp kit (baseline wrapper, `metrics.py`, data) is not part of this repo; see `code/README.md` for how each
+step was run on Kaggle.
