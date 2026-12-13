@@ -20,7 +20,7 @@ sys.path.insert(0, str(KIT))
 sys.path.insert(0, str(KIT / "code"))
 
 from normalize import normalize  # noqa: E402
-from metrics import canon, cer  # noqa: E402  (pure-python/numpy only at import time)
+from metrics import cer  # noqa: E402  (pure-python/numpy only at import time)
 
 _LEFTOVER = re.compile(r"[0-9०-९₹%]")
 

@@ -117,8 +117,8 @@ def _rupee_sub(m: re.Match) -> str:
     if "." in num_str:
         int_part, frac_part = num_str.split(".")
         words = num_to_words(int(int_part))
-        if unit:
-            return f"{words} {unit} रुपये"
+        if unit:  # "₹2.5 लाख" -> "दो दशमलव पाँच लाख रुपये" (same reading as _unit_no_rupee_sub)
+            return f"{words} दशमलव {_digits_to_words(frac_part)} {unit} रुपये"
         paise = int((frac_part + "0")[:2])
         out = f"{words} रुपये"
         if paise:

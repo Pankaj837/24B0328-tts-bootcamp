@@ -1,5 +1,7 @@
 # Hindi / Hinglish TTS Bootcamp — Fixing IndicF5's Failure Modes
 
+[![CI](https://github.com/Pankaj837/24B0328-tts-bootcamp/actions/workflows/ci.yml/badge.svg)](https://github.com/Pankaj837/24B0328-tts-bootcamp/actions/workflows/ci.yml)
+
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
 ![TTS](https://img.shields.io/badge/TTS-IndicF5-ff6f00)
 ![Hindi](https://img.shields.io/badge/Language-Hindi%20%7C%20Hinglish-138808)
@@ -41,6 +43,22 @@ Everything is done in the **text frontend**, in plain Python rules.
 | [`results.json`](results.json) | All submitted numbers |
 | [`code/README.md`](code/README.md) | Exact reproduction commands for every task, plus disclosed deviations |
 | [`predictions/`](predictions/) | Generated audio and intermediate CSVs |
+
+## Tests
+
+```bash
+pip install pytest
+pytest -q
+```
+
+24 tests cover Indian-system number words, rupee amounts, dates, percentages and abbreviations, and the
+transliterator, and confirm that the code still reproduces the submitted Task 2 and Task 3 text for all 64 items
+(`predictions/t2_normalized.csv`, `predictions/t3_idea_text.csv`). GitHub Actions runs them on every push.
+
+After submission, testing found one normalizer bug: a decimal rupee amount with a unit, such as "₹2.5 लाख", lost its
+fraction ("दो लाख रुपये"). It now reads "दो दशमलव पाँच लाख रुपये". No submitted item contained such an amount, so every
+reported number is unaffected. The submitted version is tagged
+[`submission`](https://github.com/Pankaj837/24B0328-tts-bootcamp/tree/submission).
 
 The bootcamp kit (baseline wrapper, `metrics.py`, data) is not part of this repo; see `code/README.md` for how each
 step was run on Kaggle.
