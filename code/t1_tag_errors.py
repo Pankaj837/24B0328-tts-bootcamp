@@ -56,11 +56,12 @@ def tag_item(row: dict, val_items: dict, sim_threshold: float) -> tuple[str, str
     item = val_items[row["id"]]
     if row.get("failed") in ("True", "1", True):
         reasons = row.get("reasons", "")
-        if "silence" in reasons or "speaking rate" in reasons and "outside" in reasons and "slow" in reasons.lower():
+        bad_rate = "speaking rate" in reasons and "outside" in reasons
+        if "silence" in reasons or (bad_rate and "slow" in reasons.lower()):
             return "skipped_words", f"failed item, reasons={reasons!r}"
-        if "duration" in reasons or "clipping" in reasons:
+        if "duration" in reasons or (bad_rate and "fast" in reasons.lower()):
             return "repeated_words", f"failed item, reasons={reasons!r}"
-        return "other", f"failed item, reasons={reasons!r}"
+        return "other", f"failed item, reasons={reasons!r}"  # e.g. clipping: not a word-level error
 
     hyp_c = canon(row.get("hyp", ""))
     ref_len = best_ref_len(item["spoken"], hyp_c)
@@ -109,7 +110,7 @@ def main():
         w.writerow(["item_id", "category"])
         w.writerows(tagged)
     print(f"\nWrote {len(tagged)} tags to {out}")
-    print("NOTE: these tags come from an automated heuristic (word-count ratio, SIM, item "
+    print("NOTE: these tags come from an automated heuristic (hypothesis/reference length ratio, SIM, item "
           "category), not from listening -- see this script's docstring. Spot-check a few against "
           "the audio by ear before submitting if at all possible.")
 
