@@ -19,6 +19,7 @@ Usage:
 """
 import argparse
 import csv
+import json
 import sys
 import time
 from pathlib import Path
@@ -29,7 +30,8 @@ sys.path.insert(0, str(KIT / "code"))
 
 from normalize import normalize  # noqa: E402
 from translit import translit_text  # noqa: E402
-from baseline.tts import get_engine, save_wav  # noqa: E402
+
+VAL_TIMING_KEYS = ("val_control_s", "val_idea_s", "val_control_per_item_s", "val_idea_per_item_s")
 
 
 def read_csv(path):
@@ -37,7 +39,18 @@ def read_csv(path):
         return list(csv.DictReader(f))
 
 
+def merge_timing(new: dict, timing_path: Path, skip_val: bool) -> dict:
+    """With --skip-val nothing was synthesized for validation, so keep the validation timings
+    already in task3_timing.json instead of overwriting them with zeros."""
+    if skip_val and timing_path.exists():
+        old = json.loads(timing_path.read_text(encoding="utf-8"))
+        new = {**new, **{k: old[k] for k in VAL_TIMING_KEYS if k in old}}
+    return new
+
+
 def synth_set(engine, items, prompts, text_fn, out_dir: Path, seed: int):
+    from baseline.tts import save_wav  # kit-only dependency, imported lazily so the helpers stay testable
+
     out_dir.mkdir(parents=True, exist_ok=True)
     per_item, total = {}, 0.0
     for i, it in enumerate(items, 1):
@@ -77,6 +90,8 @@ def main():
     def idea_text(t):
         return translit_text(normalize(t))
 
+    from baseline.tts import get_engine
+
     engine = get_engine()
     print("warm-up...")
     engine("नमस्ते, यह एक छोटा सा परीक्षण है।", prompts[val_items[0]["prompt_id"]]["path"],
@@ -93,11 +108,12 @@ def main():
     print("\n== t3_idea/ (Task 2 + Task 3 text, evaluation items) ==")
     e_total, e_per = synth_set(engine, eval_items, prompts, idea_text, out / "t3_idea", a.seed)
 
-    import json
     timing = {"seed": a.seed, "val_control_s": round(c_total, 3), "val_idea_s": round(v_total, 3),
               "t3_idea_s": round(e_total, 3), "val_control_per_item_s": c_per,
               "val_idea_per_item_s": v_per, "t3_idea_per_item_s": e_per}
-    (out / "task3_timing.json").write_text(json.dumps(timing, indent=1, ensure_ascii=False), encoding="utf-8")
+    timing_path = out / "task3_timing.json"
+    timing = merge_timing(timing, timing_path, a.skip_val)
+    timing_path.write_text(json.dumps(timing, indent=1, ensure_ascii=False), encoding="utf-8")
     if a.skip_val:
         print(f"\nDone. t3_idea/ ({len(eval_items)} files) written under {out} (val_control/val_idea skipped).")
     else:
