@@ -28,7 +28,7 @@ python code/t1_tag_errors.py baseline_val_scores.csv                            
 ```
 Result: overall CER 0.2409, SIM 0.8303 (matches `data/baseline_published.json` within tolerance).
 `code/t1_tag_errors.py` tags every item with CER > 0.20 using an automated heuristic (hypothesis/
-reference word-count ratio, SIM, item category) over metrics.py's own per-item output, since this
+reference length ratio after metrics.py's `canon()`, SIM, item category) over metrics.py's own per-item output, since this
 environment has no audio playback — see the script's docstring for the exact rule order and
 reasoning printed per item. Writes `predictions/t1_val_errors.csv`.
 
@@ -81,6 +81,11 @@ python baseline/run_baseline.py --items data/eval_items.csv --out predictions/t4
     --text-csv predictions/t3_idea_text.csv --text-column text --set nfe_step=16 \
     --ids ev_hg_01,ev_hg_03,ev_hg_05                                                                   # [Kaggle] -- only the 3 affected t4_fast items
 ```
+`predictions/task3_timing.json` has non-zero validation timings, so it comes from the original full
+run, not from this `--skip-val` re-run: before a post-submission fix, `--skip-val` overwrote the
+validation timings in that file with zeros. Its `t3_idea` timings for ev_hg_01/03/05 therefore
+describe the pre-fix audio. No reported number uses this file (Task 4's timings come from
+`run_baseline.py`'s own timing files).
 
 ## Task 4 — speed
 

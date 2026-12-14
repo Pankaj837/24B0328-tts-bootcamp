@@ -51,13 +51,21 @@ pip install pytest
 pytest -q
 ```
 
-24 tests cover Indian-system number words, rupee amounts, dates, percentages and abbreviations, and the
+31 tests cover Indian-system number words, rupee amounts, dates, percentages and abbreviations, and the
 transliterator, and confirm that the code still reproduces the submitted Task 2 and Task 3 text for all 64 items
-(`predictions/t2_normalized.csv`, `predictions/t3_idea_text.csv`). GitHub Actions runs them on every push.
+(`predictions/t2_normalized.csv`, `predictions/t3_idea_text.csv`). They also check the Task 1 error-tagging rules
+and the Task 3 timing file handling. GitHub Actions runs them on every push.
 
 After submission, testing found one normalizer bug: a decimal rupee amount with a unit, such as "₹2.5 लाख", lost its
 fraction ("दो लाख रुपये"). It now reads "दो दशमलव पाँच लाख रुपये". No submitted item contained such an amount, so every
-reported number is unaffected. The submitted version is tagged
+reported number is unaffected.
+
+A later review of the helper scripts fixed two more bugs, neither of which affects a submitted file:
+`code/t1_tag_errors.py` tagged an item that failed metrics.py's sanity check for clipping as `repeated_words`
+and one that spoke too fast as `other`, contrary to its documented rules (no tagged item went through that
+branch: `predictions/t1_val_errors.csv` has no `repeated_words` or `other` tags), and
+`code/run_task3.py --skip-val` overwrote the validation timings in `task3_timing.json` with zeros (the committed
+file comes from the full run and is intact). The submitted version is tagged
 [`submission`](https://github.com/Pankaj837/24B0328-tts-bootcamp/tree/submission).
 
 The bootcamp kit (baseline wrapper, `metrics.py`, data) is not part of this repo; see `code/README.md` for how each
