@@ -24,6 +24,14 @@ Everything is done in the **text frontend**, in plain Python rules.
 - **Hinglish items: CER 0.302 → 0.069** (77 % relative) after transliteration
 - **1.89× faster synthesis** (575 s → 305 s) while staying within the 1.2× CER ceiling
 
+**The Hinglish result is optimistic.** The transliteration rules were written from the correct spellings of the 17 English
+words in the same six validation sentences that the Hinglish score is measured on. Checked after submission on 613
+English loanwords it had not seen, the spelling is exactly right for 15% of them, against 59% (10 of 17) on the words the
+rules came from, and the mean character edit distance is 0.37 against 0.14. The rules still get simple words such as
+*seat* and *tweet* right, but expect a smaller gain on new Hinglish text than the table shows. The test is
+[`code/heldout_translit.py`](code/heldout_translit.py); its word list comes from
+[Wiktionary](https://en.wiktionary.org/wiki/Category:Hindi_terms_borrowed_from_English) (CC BY-SA 4.0).
+
 ## What I built
 
 - **[`code/normalize.py`](code/normalize.py)** — rule-based `normalize(text)`: Indian-system number words
@@ -31,7 +39,7 @@ Everything is done in the **text frontend**, in plain Python rules.
   All 8 hard validation items normalize to an exact match of the spoken form.
 - **[`code/translit.py`](code/translit.py)** — rule-based `translit_text(text)`: rewrites English words inside Hindi
   sentences into Devanagari with spelling rules (consonant clusters, magic-e, silent letters, anusvara, c/g softness)
-  instead of a lookup table, so it generalizes beyond the words it was built from.
+  instead of a lookup table, so it gives an answer for any word, though often not the standard spelling (see below).
 - Error tagging, a control run to separate Task 2's and Task 3's effects, and timing under identical conditions.
 
 ## Read more
@@ -51,7 +59,7 @@ pip install pytest
 pytest -q
 ```
 
-31 tests cover Indian-system number words, rupee amounts, dates, percentages and abbreviations, and the
+34 tests cover Indian-system number words, rupee amounts, dates, percentages and abbreviations, and the
 transliterator, and confirm that the code still reproduces the submitted Task 2 and Task 3 text for all 64 items
 (`predictions/t2_normalized.csv`, `predictions/t3_idea_text.csv`). They also check the Task 1 error-tagging rules
 and the Task 3 timing file handling. GitHub Actions runs them on every push.
