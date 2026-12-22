@@ -39,7 +39,7 @@ rules came from, and the mean character edit distance is 0.37 against 0.14. The 
   All 8 hard validation items normalize to an exact match of the spoken form.
 - **[`code/translit.py`](code/translit.py)** — rule-based `translit_text(text)`: rewrites English words inside Hindi
   sentences into Devanagari with spelling rules (consonant clusters, magic-e, silent letters, anusvara, c/g softness)
-  instead of a lookup table, so it gives an answer for any word, though often not the standard spelling (see below).
+  instead of a lookup table, so it gives an answer for any word, though often not the standard spelling (see above).
 - Error tagging, a control run to separate Task 2's and Task 3's effects, and timing under identical conditions.
 
 ## Read more
