@@ -150,10 +150,12 @@ def translit_word(word: str) -> str:
         if w[i:i + 4] == "sion":
             writer.literal("ज़न"); i += 4; continue
         if w[i:i + 3] == "igh":
-            writer.literal("ा" + "इ"); i += 3; continue
-        if w[i:i + 2] in ("sh", "ch", "ph", "wh", "ck", "qu", "ng"):
+            if writer.pending is not None:  # after a vowel letter the igh adds nothing (eight)
+                writer.literal("ा" + "इ")
+            i += 3; continue
+        if w[i:i + 2] in ("sh", "ch", "th", "ph", "wh", "ck", "qu", "ng"):
             pair = w[i:i + 2]
-            base = {"sh": "श", "ch": "च", "ph": "फ़", "wh": "व", "ck": "क", "qu": "क्व"}
+            base = {"sh": "श", "ch": "च", "th": "थ", "ph": "फ़", "wh": "व", "ck": "क", "qu": "क्व"}
             if pair == "ng":
                 writer.anusvara(); writer.consonant("ग"); i += 2; continue
             writer.consonant(base[pair]); i += 2; continue
@@ -176,7 +178,7 @@ def translit_word(word: str) -> str:
             if w[i:i + 2] in ("ai", "ay"):
                 writer.vowel("e"); i += 2; continue
             if w[i:i + 2] in ("oy", "oi"):
-                writer.literal("ॉय"); i += 2; continue
+                writer.vowel("au"); writer.literal("य"); i += 2; continue
             if w[i:i + 2] in ("ow", "ou"):
                 last = (i + 2 >= n)
                 writer.vowel("o" if last else "ow"); i += 2; continue
@@ -186,7 +188,9 @@ def translit_word(word: str) -> str:
                 if ch == "a":
                     writer.vowel("e"); i += 1; continue
                 if ch == "i" or ch == "y":
-                    writer.literal("ा" + "इ"); i += 1; continue
+                    if writer.pending is not None:  # same as igh above
+                        writer.literal("ा" + "इ")
+                    i += 1; continue
                 if ch == "o":
                     writer.vowel("o"); i += 1; continue
                 if ch == "u":

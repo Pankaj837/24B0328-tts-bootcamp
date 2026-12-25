@@ -45,6 +45,8 @@ def test_indian_system_numbers(n, words):
         ("3.75%", "तीन दशमलव सात पाँच प्रतिशत"),
         ("RBI", "आर बी आई"),
         ("1,500 लोग", "एक हज़ार पाँच सौ लोग"),
+        ("1,234.5", "एक हज़ार दो सौ चौंतीस दशमलव पाँच"),  # the comma used to split it in two
+        ("₹2,340.50", "दो हज़ार तीन सौ चालीस रुपये पचास पैसे"),
     ],
 )
 def test_normalize(text, spoken):
@@ -71,6 +73,23 @@ def test_reproduces_submitted_task3_text():
 
 @pytest.mark.parametrize("word, devanagari", [("slow", "स्लो"), ("weekend", "वीकेंड"), ("shopping", "शॉपिंग")])
 def test_translit_examples(word, devanagari):
+    assert translit_word(word) == devanagari
+
+
+@pytest.mark.parametrize(
+    "word, devanagari",
+    [
+        ("thanks", "थैंकस"),  # "th" used to come out as ट + ह
+        ("three", "थरी"),
+        ("oil", "ऑयल"),  # used to start with a bare vowel sign
+        ("boy", "बॉय"),
+        ("eight", "एट"),  # used to get a stray vowel sign after the vowel
+        ("weight", "वेट"),
+        ("night", "नाइट"),
+        ("high", "हाइ"),
+    ],
+)
+def test_translit_digraphs_and_vowel_signs(word, devanagari):
     assert translit_word(word) == devanagari
 
 

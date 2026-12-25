@@ -91,7 +91,7 @@ _RE_DATE_TEXT_MONTH = re.compile(
 _NUM = r"[\d,]*\d(?:\.\d+)?"
 _RE_RUPEE = re.compile(r"₹\s*(" + _NUM + r")(\s*(?:लाख|करोड़|हज़ार))?")
 _RE_UNIT_NO_RUPEE = re.compile(r"\b(" + _NUM + r")\s*(लाख|करोड़|हज़ार)\b")
-_RE_DECIMAL = re.compile(r"\b(\d+)\.(\d+)\b")
+_RE_DECIMAL = re.compile(r"\b(\d[\d,]*)\.(\d+)\b")
 _RE_INTEGER = re.compile(r"\b\d(?:[\d,]*\d)?\b")
 _RE_PERCENT = re.compile(r"\s*%")
 
@@ -137,7 +137,8 @@ def _unit_no_rupee_sub(m: re.Match) -> str:
 
 
 def _decimal_sub(m: re.Match) -> str:
-    return f"{num_to_words(int(m.group(1)))} दशमलव {_digits_to_words(m.group(2))}"
+    int_part = m.group(1).replace(",", "")
+    return f"{num_to_words(int(int_part))} दशमलव {_digits_to_words(m.group(2))}"
 
 
 def _integer_sub(m: re.Match) -> str:
