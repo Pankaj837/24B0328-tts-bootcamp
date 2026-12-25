@@ -45,6 +45,8 @@ def test_indian_system_numbers(n, words):
         ("3.75%", "तीन दशमलव सात पाँच प्रतिशत"),
         ("RBI", "आर बी आई"),
         ("1,500 लोग", "एक हज़ार पाँच सौ लोग"),
+        ("1,234.5", "एक हज़ार दो सौ चौंतीस दशमलव पाँच"),  # the comma used to split it in two
+        ("₹2,340.50", "दो हज़ार तीन सौ चालीस रुपये पचास पैसे"),
     ],
 )
 def test_normalize(text, spoken):
