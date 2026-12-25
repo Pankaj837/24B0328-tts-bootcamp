@@ -81,6 +81,12 @@ def test_translit_examples(word, devanagari):
     [
         ("thanks", "थैंकस"),  # "th" used to come out as ट + ह
         ("three", "थरी"),
+        ("oil", "ऑयल"),  # used to start with a bare vowel sign
+        ("boy", "बॉय"),
+        ("eight", "एट"),  # used to get a stray vowel sign after the vowel
+        ("weight", "वेट"),
+        ("night", "नाइट"),
+        ("high", "हाइ"),
     ],
 )
 def test_translit_digraphs_and_vowel_signs(word, devanagari):
