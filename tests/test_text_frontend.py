@@ -76,6 +76,17 @@ def test_translit_examples(word, devanagari):
     assert translit_word(word) == devanagari
 
 
+@pytest.mark.parametrize(
+    "word, devanagari",
+    [
+        ("thanks", "थैंकस"),  # "th" used to come out as ट + ह
+        ("three", "थरी"),
+    ],
+)
+def test_translit_digraphs_and_vowel_signs(word, devanagari):
+    assert translit_word(word) == devanagari
+
+
 def test_translit_leaves_devanagari_alone_and_converts_latin_words():
     out = translit_text("मेरा internet slow है")
     assert out == "मेरा " + translit_word("internet") + " स्लो है"

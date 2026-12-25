@@ -151,9 +151,9 @@ def translit_word(word: str) -> str:
             writer.literal("ज़न"); i += 4; continue
         if w[i:i + 3] == "igh":
             writer.literal("ा" + "इ"); i += 3; continue
-        if w[i:i + 2] in ("sh", "ch", "ph", "wh", "ck", "qu", "ng"):
+        if w[i:i + 2] in ("sh", "ch", "th", "ph", "wh", "ck", "qu", "ng"):
             pair = w[i:i + 2]
-            base = {"sh": "श", "ch": "च", "ph": "फ़", "wh": "व", "ck": "क", "qu": "क्व"}
+            base = {"sh": "श", "ch": "च", "th": "थ", "ph": "फ़", "wh": "व", "ck": "क", "qu": "क्व"}
             if pair == "ng":
                 writer.anusvara(); writer.consonant("ग"); i += 2; continue
             writer.consonant(base[pair]); i += 2; continue
