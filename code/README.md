@@ -59,7 +59,7 @@ python metrics.py predictions/val_idea --json val_idea.json --csv val_idea.csv  
 ```
 `code/translit.py` is the rule-based `translit_text(text)`: transliterates English words embedded in
 hinglish text to Devanagari using hand-written spelling-pattern rules (onset consonant clusters,
-magic-e vowel lengthening, silent letters, anusvara before stop consonants, c/g softness), built only
+magic-e vowel lengthening, a silent final e, anusvara before stop consonants, c/g softness), built only
 from the 6 validation hinglish items' 17 gold English-word transliterations — not a lookup table.
 Measured against those 17 words: 10/17 exact matches, mean character edit-distance 0.143 (see
 idea.md for the honest accounting of the rest). `code/run_task3.py` applies

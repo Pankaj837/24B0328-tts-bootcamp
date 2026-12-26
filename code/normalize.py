@@ -3,7 +3,7 @@ Task 2 text frontend: normalize(text) rewrites Hindi/Hinglish text into Hindi wo
 in Devanagari. Rule-based only, no models. Handles:
 
   - Indian-style numbers (lakh/crore grouping) for plain integers, including Indian comma grouping.
-  - Rupee (Rs./₹) amounts, with or without a trailing lakh/karod/hazar word, with paise for decimals.
+  - Rupee (₹) amounts, with or without a trailing lakh/karod/hazar word, with paise for decimals.
   - Dates: DD/MM/YYYY, and "D <Devanagari month name> YYYY".
   - Decimal numbers read digit-by-digit after "dashmalav" (the standard Indian convention, e.g.
     3.14 -> "teen dashmalav ek chaar").
@@ -16,6 +16,7 @@ sentences, so it generalizes to item text it has not seen (the validation items 
 subset of numbers/dates/abbreviations; the algorithm covers any value in range).
 """
 import re
+import unicodedata
 
 # --------------------------------------------------------------------------------------------
 # Hindi cardinal numbers 0-99 (irregular; no compositional pattern below 100 in Hindi)
@@ -89,8 +90,9 @@ _RE_DATE_TEXT_MONTH = re.compile(
     r"\b(\d{1,2})\s+(" + "|".join(re.escape(m) for m in _MONTHS.values()) + r")\s+(\d{4})\b"
 )
 _NUM = r"[\d,]*\d(?:\.\d+)?"
-_RE_RUPEE = re.compile(r"₹\s*(" + _NUM + r")(\s*(?:लाख|करोड़|हज़ार))?")
-_RE_UNIT_NO_RUPEE = re.compile(r"\b(" + _NUM + r")\s*(लाख|करोड़|हज़ार)\b")
+_UNIT = r"लाख|करोड़?|हज़?ार"  # the nukta is often left out (हजार, करोड)
+_RE_RUPEE = re.compile(r"₹\s*(" + _NUM + r")(\s*(?:" + _UNIT + r"))?")
+_RE_UNIT_NO_RUPEE = re.compile(r"\b(" + _NUM + r")\s*(" + _UNIT + r")\b")
 _RE_DECIMAL = re.compile(r"\b(\d[\d,]*)\.(\d+)\b")
 _RE_INTEGER = re.compile(r"\b\d(?:[\d,]*\d)?\b")
 _RE_PERCENT = re.compile(r"\s*%")
@@ -100,15 +102,23 @@ def _abbr_sub(m: re.Match) -> str:
     return " ".join(_LETTER_NAMES.get(ch, ch) for ch in m.group(0))
 
 
+def _year_words(y: int) -> str:
+    """Years 1100-1999 are read in hundreds (1947 -> "unnees sau saintalees"), others as numbers."""
+    if 1100 <= y <= 1999:
+        hundreds, rest = divmod(y, 100)
+        return f"{_ONES_99[hundreds]} सौ" + (f" {_ONES_99[rest]}" if rest else "")
+    return num_to_words(y)
+
+
 def _date_slash_sub(m: re.Match) -> str:
     d, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
     month = _MONTHS.get(mo, num_to_words(mo))
-    return f"{num_to_words(d)} {month} {num_to_words(y)}"
+    return f"{num_to_words(d)} {month} {_year_words(y)}"
 
 
 def _date_text_month_sub(m: re.Match) -> str:
     d, month_word, y = int(m.group(1)), m.group(2), int(m.group(3))
-    return f"{num_to_words(d)} {month_word} {num_to_words(y)}"
+    return f"{num_to_words(d)} {month_word} {_year_words(y)}"
 
 
 def _rupee_sub(m: re.Match) -> str:
@@ -148,7 +158,7 @@ def _integer_sub(m: re.Match) -> str:
 def normalize(text: str) -> str:
     """Rewrite `text` into Hindi words as spoken: numbers, dates, rupee amounts, abbreviations.
     English words already in Latin script are left as-is (pronunciation is a Task 3 problem)."""
-    out = text
+    out = unicodedata.normalize("NFC", text)  # one spelling for nukta letters (ड़ typed as one character or two)
     out = _RE_ABBR.sub(_abbr_sub, out)
     out = _RE_DATE_SLASH.sub(_date_slash_sub, out)
     out = _RE_DATE_TEXT_MONTH.sub(_date_text_month_sub, out)

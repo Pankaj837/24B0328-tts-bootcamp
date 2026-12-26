@@ -134,7 +134,7 @@ def translit_word(word: str) -> str:
     # that keeps the stress, which spelling alone can't always tell (e.g. "office" does NOT
     # lengthen its i despite the same VCe shape; see translit_word's docstring).
     magic_e_idx = None
-    if had_silent_e and len(w) >= 2 and w[-2] in _VOWELS:
+    if had_silent_e and len(w) >= 2 and (w[-2] in _VOWELS or w[-2] == "y"):  # y too: type, style
         magic_e_idx = len(w) - 2
 
     writer = _Writer()
@@ -149,6 +149,10 @@ def translit_word(word: str) -> str:
             writer.literal("शन"); i += 4; continue
         if w[i:i + 4] == "sion":
             writer.literal("ज़न"); i += 4; continue
+        if w[i:i + 3] == "sch":  # school: the h is silent
+            writer.consonant("स"); writer.consonant("क", cluster_with_prev=True); i += 3; continue
+        if w[i:i + 3] == "tch":  # match: the t is silent
+            writer.consonant("च"); i += 3; continue
         if w[i:i + 3] == "igh":
             if writer.pending is not None:  # after a vowel letter the igh adds nothing (eight)
                 writer.literal("ा" + "इ")
