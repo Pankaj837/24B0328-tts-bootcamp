@@ -36,9 +36,9 @@ words, which the task rules don't allow; see idea.md and code/README.md for the 
 Known, documented limitation (see idea.md / report.md): English spelling alone does not mark word
 stress or vowel reduction, so unstressed vowels are sometimes written when a fluent Hindi rendering
 would drop them (e.g. this engine's "internet" keeps a vowel between t and r that the gold render
-omits), and a handful of English words have genuinely irregular vowel quality that no spelling rule
+omits), and a handful of English words have irregular vowel quality that no spelling rule
 predicts (e.g. "movie"'s stressed o is actually a long "oo", not the ऑ a flat reading of 'o' gives).
-This is an expected, honestly-reported failure mode of a *rule-based, no-model* approach.
+This is an expected failure mode of a *rule-based, no-model* approach, reported as such.
 """
 import re
 
