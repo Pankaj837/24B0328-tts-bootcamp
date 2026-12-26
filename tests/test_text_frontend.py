@@ -87,6 +87,8 @@ def test_translit_examples(word, devanagari):
         ("boy", "बॉय"),
         ("eight", "एट"),  # used to get a stray vowel sign after the vowel
         ("weight", "वेट"),
+        ("height", "हाइट"),
+        ("guide", "गाइड"),
         ("night", "नाइट"),
         ("high", "हाइ"),
         ("school", "स्कूल"),  # used to be स्कहूल

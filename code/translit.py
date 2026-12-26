@@ -153,6 +153,10 @@ def translit_word(word: str) -> str:
             writer.consonant("स"); writer.consonant("क", cluster_with_prev=True); i += 3; continue
         if w[i:i + 3] == "tch":  # match: the t is silent
             writer.consonant("च"); i += 3; continue
+        if w[i:i + 3] == "gui" and i + 2 == magic_e_idx:  # guide, disguise: the u is silent
+            writer.consonant("ग"); writer.literal("ा" + "इ"); i += 3; continue
+        if w[i:i + 6] == "height":  # unlike eight and weight
+            writer.consonant("ह"); writer.literal("ा" + "इ"); writer.consonant("ट"); i += 6; continue
         if w[i:i + 3] == "igh":
             if writer.pending is not None:  # after a vowel letter the igh adds nothing (eight)
                 writer.literal("ा" + "इ")
