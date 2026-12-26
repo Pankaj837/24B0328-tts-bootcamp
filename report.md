@@ -7,7 +7,7 @@ their input text -- the tiny rise is synthesis/ASR noise, not a real regression.
 Q2 SIM barely moved (0.830->0.838) while overall CER dropped 73% -- the model already clones
 voice and rhythm well; its failures are almost entirely about which phonemes it produces, not how
 it sounds. I'd spend less effort on prompt/voice tuning and more on text representation, since
-that was clearly the real bottleneck. I'd also test transliteration rules against more than 6
+that was clearly the real bottleneck. I'd also test transliteration rules against more than 17
 words before trusting them -- a few (e.g. "movie") still have irregular vowels no rule predicts.
 
 Q3 Dig into the hard category specifically: at CER 0.099 it's now the single worst category,
