@@ -68,7 +68,9 @@ def test_reproduces_submitted_task3_text():
     source = {r["id"]: r["text"] for r in read("t2_normalized.csv")}
     rows = read("t3_idea_text.csv")
     assert len(rows) == 64
-    assert [r["id"] for r in rows if translit_text(normalize(source[r["id"]])) != r["text"]] == []
+    # Two submitted items were spelled wrongly before the sch and tch rules were added after submission
+    # (स्कहूल for "school", मैटच for "match"); the code now spells them स्कूल and मैच.
+    assert [r["id"] for r in rows if translit_text(normalize(source[r["id"]])) != r["text"]] == ["ev_hg_04", "ev_hg_09"]
 
 
 @pytest.mark.parametrize("word, devanagari", [("slow", "स्लो"), ("weekend", "वीकेंड"), ("shopping", "शॉपिंग")])
@@ -87,6 +89,10 @@ def test_translit_examples(word, devanagari):
         ("weight", "वेट"),
         ("night", "नाइट"),
         ("high", "हाइ"),
+        ("school", "स्कूल"),  # used to be स्कहूल
+        ("match", "मैच"),  # used to be मैटच
+        ("type", "टाइप"),  # a y before the silent e is long too; used to be टिप
+        ("style", "स्टाइल"),
     ],
 )
 def test_translit_digraphs_and_vowel_signs(word, devanagari):
@@ -96,3 +102,19 @@ def test_translit_digraphs_and_vowel_signs(word, devanagari):
 def test_translit_leaves_devanagari_alone_and_converts_latin_words():
     out = translit_text("मेरा internet slow है")
     assert out == "मेरा " + translit_word("internet") + " स्लो है"
+
+
+@pytest.mark.parametrize(
+    "text, spoken",
+    [
+        ("₹5 हजार", "पाँच हजार रुपये"),  # हजार without the nukta used to give "पाँच रुपये हजार"
+        ("₹2.5 हजार", "दो दशमलव पाँच हजार रुपये"),
+        ("₹5 \u0915\u0930\u094b\u095c", "पाँच करोड़ रुपये"),  # ड़ typed as one character
+        ("15/08/1947", "पंद्रह अगस्त उन्नीस सौ सैंतालीस"),  # used to be "एक हज़ार नौ सौ सैंतालीस"
+        ("26 जनवरी 1950", "छब्बीस जनवरी उन्नीस सौ पचास"),
+        ("01/01/1900", "एक जनवरी उन्नीस सौ"),
+        ("15/08/2023", "पंद्रह अगस्त दो हज़ार तेईस"),
+    ],
+)
+def test_unit_spellings_and_years(text, spoken):
+    assert normalize(text) == spoken
