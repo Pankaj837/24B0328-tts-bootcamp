@@ -63,3 +63,13 @@ def test_skip_val_keeps_the_existing_validation_timings(tmp_path):
     assert merged["val_control_s"] == 609.2 and merged["val_idea_per_item_s"] == {"val_hi_01": 20.0}
     assert merged["t3_idea_s"] == 52.1 and merged["t3_idea_per_item_s"] == {"ev_hg_01": 17.5}
     assert run_task3.merge_timing(new, path, skip_val=False) == new
+
+
+def test_sim_at_the_threshold_is_not_a_mismatch():
+    assert tag("h", hyp="abcdefghij", sim="0.75") == "number_error"
+
+
+def test_reference_length_is_the_closest_alternative():
+    assert t1_tag_errors.best_ref_len("abc|abcdefgh", "abcdefg") == 8
+    assert t1_tag_errors.best_ref_len("abcdefgh|abc", "ab") == 3
+    assert t1_tag_errors.best_ref_len("", "ab") == 0

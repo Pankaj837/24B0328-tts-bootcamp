@@ -6,7 +6,8 @@ val_hg_06 (0.318, "weekend/movie/shopping"->"वियन/अहीं/चहे
 (2) Method: code/translit.py rewrites embedded English words to Devanagari before synthesis,
 via hand-written spelling rules (consonant clusters, magic-e, silent letters, anusvara, c/g
 softness) built only from the 6 validation hinglish items' 17 gold words -- not a lookup, so it
-generalizes.
+gives an answer for any word. Checked after submission on 613 unseen loanwords, it spells 15% of them exactly (README),
+so it generalizes much less well than the 17 words suggest; "height" is in effect a one-word rule.
 
 (3) Prediction: hinglish CER drops materially. Word-level test vs gold: 10/17 exact, mean
 edit-distance 0.143, vs near-total mismatch for raw Latin script. Expect ~30-50% relative
