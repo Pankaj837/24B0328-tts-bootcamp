@@ -61,7 +61,8 @@ def test_plain_hindi_is_unchanged():
 def test_reproduces_submitted_task2_text():
     rows = read("t2_normalized.csv")
     assert len(rows) == 64
-    assert [r["id"] for r in rows if normalize(r["text"]) != r["normalized_text"]] == []
+    # Changed after submission: OTP digits are read one by one, NEET and ISRO are said as words.
+    assert sorted(r["id"] for r in rows if normalize(r["text"]) != r["normalized_text"]) == ["ev_hd_05", "ev_hd_09", "ev_hd_11"]
 
 
 def test_reproduces_submitted_task3_text():
@@ -70,7 +71,8 @@ def test_reproduces_submitted_task3_text():
     assert len(rows) == 64
     # Two submitted items were spelled wrongly before the sch and tch rules were added after submission
     # (स्कहूल for "school", मैटच for "match"); the code now spells them स्कूल and मैच.
-    assert [r["id"] for r in rows if translit_text(normalize(source[r["id"]])) != r["text"]] == ["ev_hg_04", "ev_hg_09"]
+    changed = sorted(r["id"] for r in rows if translit_text(normalize(source[r["id"]])) != r["text"])
+    assert changed == ["ev_hd_05", "ev_hd_09", "ev_hd_11", "ev_hg_04", "ev_hg_09"]   # the first three: see the Task 2 test
 
 
 @pytest.mark.parametrize("word, devanagari", [("slow", "स्लो"), ("weekend", "वीकेंड"), ("shopping", "शॉपिंग")])
@@ -120,3 +122,43 @@ def test_translit_leaves_devanagari_alone_and_converts_latin_words():
 )
 def test_unit_spellings_and_years(text, spoken):
     assert normalize(text) == spoken
+
+
+# Added in the round 8 review: each catches a planted mistake that the tests above let through.
+@pytest.mark.parametrize("n, words", [(38, "अड़तीस"), (45, "पैंतालीस"), (59, "उनसठ"), (67, "सड़सठ"), (71, "इकहत्तर"),
+                                      (89, "नवासी"), (-5, "माइनस पाँच")])
+def test_more_cardinals(n, words):
+    assert num_to_words(n) == words
+
+
+@pytest.mark.parametrize(
+    "text, spoken",
+    [
+        ("₹12.5", "बारह रुपये पचास पैसे"),            # one decimal digit is 50 paise, not 5
+        ("₹7.05", "सात रुपये पाँच पैसे"),
+        ("31/12/1999", "इकतीस दिसंबर उन्नीस सौ निन्यानवे"),
+        ("01/01/2000", "एक जनवरी दो हज़ार"),
+        ("12/10/1100", "बारह अक्टूबर ग्यारह सौ"),
+        ("05/06/1050", "पाँच जून एक हज़ार पचास"),      # before 1100 a year is read as a cardinal
+        ("WHO", "डब्ल्यू एच ओ"),
+        ("A के बाद", "A के बाद"),                     # one capital letter is not an abbreviation
+        ("ISRO और NEET", "इसरो और नीट"),
+        ("आपका OTP 4827 है", "आपका ओ टी पी चार आठ दो सात है"),
+        ("PIN 0042", "पिन शून्य शून्य चार दो"),
+        ("नंबर 9876543210 है", "नंबर नौ आठ सात छह पाँच चार तीन दो एक शून्य है"),
+        ("सन 1947 में", "सन उन्नीस सौ सैंतालीस में"),
+        ("1990 के दशक", "उन्नीस सौ नब्बे के दशक"),
+        ("साल 1984 में", "साल उन्नीस सौ चौरासी में"),
+        ("1500 रुपये", "एक हज़ार पाँच सौ रुपये"),      # without a year word it is read as a cardinal
+        ("10वीं कक्षा", "दसवीं कक्षा"),
+        ("1ला दिन", "1ला दिन"),
+        ("पहली बार, 2वाँ और 6वीं", "पहली बार, दूसरा और छठी"),
+    ],
+)
+def test_round8_normalize(text, spoken):
+    assert normalize(text) == spoken
+
+
+@pytest.mark.parametrize("word, devanagari", [("cute", "क्यूट"), ("tube", "ट्यूब"), ("vision", "विज़न")])
+def test_translit_magic_u_and_sion(word, devanagari):
+    assert translit_word(word) == devanagari

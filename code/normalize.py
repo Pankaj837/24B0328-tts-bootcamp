@@ -96,9 +96,26 @@ _RE_UNIT_NO_RUPEE = re.compile(r"\b(" + _NUM + r")\s*(" + _UNIT + r")\b")
 _RE_DECIMAL = re.compile(r"\b(\d[\d,]*)\.(\d+)\b")
 _RE_INTEGER = re.compile(r"\b\d(?:[\d,]*\d)?\b")
 _RE_PERCENT = re.compile(r"\s*%")
+# Added after submission. Three submitted evaluation items read differently now (ev_hd_05 OTP, ev_hd_09 NEET,
+# ev_hd_11 ISRO); the submitted text and audio are kept as they were.
+# acronyms that are said as a word, not letter by letter
+_SAID_AS_WORDS = {"ISRO": "इसरो", "NEET": "नीट", "NASA": "नासा", "AIIMS": "एम्स", "NATO": "नाटो",
+                  "SEBI": "सेबी", "PIN": "पिन", "UNESCO": "यूनेस्को", "UNICEF": "यूनिसेफ़"}
+# codes and phone numbers are read digit by digit ("OTP 4827" -> "चार आठ दो सात", not "four thousand ...")
+_RE_CODE_DIGITS = re.compile(r"\b(OTP|PIN)(\s*:?\s*)(\d{3,8})\b")
+_RE_PHONE = re.compile(r"(?<![\d,.])\d{10}(?![\d,.])")
+# a year outside a date, marked by सन/साल/वर्ष before it or के दशक/ई./ईस्वी after it
+_RE_YEAR_BEFORE = re.compile(r"(सन|साल|वर्ष)(\s+)(\d{4})\b")
+_RE_YEAR_AFTER = re.compile(r"\b(\d{4})(\s+(?:के दशक|ईस्वी|ई\.))")
+# ordinals: 10वीं -> दसवीं; Devanagari letters count as word characters, so \b never ends "10वीं"'s digits
+_RE_ORDINAL = re.compile(r"(?<![\d,.])(\d{1,3})\s*(वाँ|वां|वीं|वें)")
+_IRREGULAR_ORDINAL = {1: "पहल", 2: "दूसर", 3: "तीसर", 4: "चौथ", 6: "छठ"}
+_ORDINAL_ENDING = {"वाँ": "ा", "वां": "ा", "वीं": "ी", "वें": "े"}
 
 
 def _abbr_sub(m: re.Match) -> str:
+    if m.group(0) in _SAID_AS_WORDS:
+        return _SAID_AS_WORDS[m.group(0)]
     return " ".join(_LETTER_NAMES.get(ch, ch) for ch in m.group(0))
 
 
@@ -155,13 +172,25 @@ def _integer_sub(m: re.Match) -> str:
     return num_to_words(int(m.group(0).replace(",", "")))
 
 
+def _ordinal_sub(m: re.Match) -> str:
+    n, suffix = int(m.group(1)), m.group(2)
+    if n in _IRREGULAR_ORDINAL:
+        return _IRREGULAR_ORDINAL[n] + _ORDINAL_ENDING[suffix]
+    return num_to_words(n) + suffix.replace("वां", "वाँ")
+
+
 def normalize(text: str) -> str:
     """Rewrite `text` into Hindi words as spoken: numbers, dates, rupee amounts, abbreviations.
     English words already in Latin script are left as-is (pronunciation is a Task 3 problem)."""
     out = unicodedata.normalize("NFC", text)  # one spelling for nukta letters (ड़ typed as one character or two)
+    out = _RE_CODE_DIGITS.sub(lambda m: m.group(1) + m.group(2) + _digits_to_words(m.group(3)), out)
+    out = _RE_PHONE.sub(lambda m: _digits_to_words(m.group(0)), out)
     out = _RE_ABBR.sub(_abbr_sub, out)
     out = _RE_DATE_SLASH.sub(_date_slash_sub, out)
     out = _RE_DATE_TEXT_MONTH.sub(_date_text_month_sub, out)
+    out = _RE_YEAR_BEFORE.sub(lambda m: m.group(1) + m.group(2) + _year_words(int(m.group(3))), out)
+    out = _RE_YEAR_AFTER.sub(lambda m: _year_words(int(m.group(1))) + m.group(2), out)
+    out = _RE_ORDINAL.sub(_ordinal_sub, out)
     out = _RE_RUPEE.sub(_rupee_sub, out)
     out = _RE_UNIT_NO_RUPEE.sub(_unit_no_rupee_sub, out)
     out = _RE_DECIMAL.sub(_decimal_sub, out)

@@ -13,7 +13,7 @@ Patterns used, in the order they fire on a lowercase word:
      matching English's own "broad A" / trap-bath pattern before certain consonant clusters. (The
      same idea for short "e" was tested and dropped: "message" broadens but "address" doesn't, so
      it isn't a reliable rule and is left as a documented miss instead of overfit to one example.)
-  6. "n"/"m" immediately before another consonant becomes anusvara on the preceding vowel
+  6. "n"/"m" immediately before a stop consonant becomes anusvara on the preceding vowel
      (weekend/internet), instead of a written न/म.
   7. c/g are soft (स/ज) before e,i,y and hard (क/ग) elsewhere.
   8. recognized English onset consonant+liquid clusters (cl,cr,bl,br,dr,fl,fr,gl,gr,pl,pr,sl,sm,
@@ -22,16 +22,17 @@ Patterns used, in the order they fire on a lowercase word:
      naturally breaks unfamiliar clusters with an implicit short vowel (इंटरनेट).
   9. default single-letter consonant/vowel table, tuned to Indian-English conventions (t/d are
      retroflex ट/ड, not dental त/द; bare "o" defaults to the short ऑ as in office/shopping/proper).
-     "y" is vocalic everywhere except word-initial position (party/battery keep their vowel "y";
+     "y" is vocalic everywhere except word-initial position (party/battery keep a vowel, though a short ि where
+     Hindi writes ी -- a known error;
      yoga/yes get a leading य), handled as an explicit special case rather than a dictionary entry,
      since adding "y" to the plain consonant table caused it to be swept into other rules that key
      off that table and broke "battery"/"party" -- caught by rerunning the regression test before
      it ever reached a submission.
 
-A word-final 2-consonant coda cluster (report/confirm/password-style endings) is deliberately left
-unclustered (no halant), even though common loanwords like पोस्ट/कार्ड would normally cluster it --
-an earlier version of this rule was dropped because it was motivated by looking at evaluation-only
-words, which the task rules don't allow; see idea.md and code/README.md for the full account.
+A word-final 2-consonant coda is clustered only when it is one of the onset clusters below (st, sk, ...: fast ->
+फैस्ट); other codas (report, confirm) are left unclustered, although Hindi would cluster them. An
+earlier, broader coda rule was dropped because it was motivated by looking at evaluation-only words, which the task
+rules don't allow; see idea.md and code/README.md for the full account.
 
 Known, documented limitation (see idea.md / report.md): English spelling alone does not mark word
 stress or vowel reduction, so unstressed vowels are sometimes written when a fluent Hindi rendering
@@ -47,8 +48,8 @@ _CONSONANTS = {
     "n": "न", "p": "प", "r": "र", "s": "स", "t": "ट", "v": "व", "w": "व", "x": "क्स", "z": "ज़",
 }
 # "y" is deliberately NOT in _CONSONANTS: at word end or mid-word it is vocalic (party, happy,
-# type) far more often than not, and the word-final coda-cluster rule below keys off _CONSONANTS
-# membership, so adding "y" there would wrongly cluster "ry"/"ty" endings. Word-initial "y" (yoga,
+# type) far more often than not, and rules that key off _CONSONANTS membership would then treat it as a consonant
+# in "ry"/"ty" endings. Word-initial "y" (yoga,
 # yes) is the one place it is reliably consonantal, handled as an explicit special case instead.
 _ONSET_CLUSTERS = {
     "bl", "br", "cl", "cr", "dr", "fl", "fr", "gl", "gr", "pl", "pr",
@@ -130,9 +131,9 @@ def translit_word(word: str) -> str:
     w, broad_after = _collapse_doubles(w)
 
     # "magic e": in a VCe word (line, page, hope, cute) the dropped e makes the vowel before the
-    # single consonant "say its name" (long/diphthong) -- but only when that syllable is the one
-    # that keeps the stress, which spelling alone can't always tell (e.g. "office" does NOT
-    # lengthen its i despite the same VCe shape; see translit_word's docstring).
+    # single consonant "say its name" (long/diphthong). It should apply only to the stressed syllable, which spelling
+    # alone can't tell, so "office" and "service" are wrongly lengthened (ऑफाइस, सेरवाइस); limiting it to one-syllable
+    # words fixes those but spells fewer held-out words right (94 -> 91), so it is left as it is.
     magic_e_idx = None
     if had_silent_e and len(w) >= 2 and (w[-2] in _VOWELS or w[-2] == "y"):  # y too: type, style
         magic_e_idx = len(w) - 2
@@ -222,8 +223,8 @@ def translit_word(word: str) -> str:
         if ch in ("n", "m") and i + 1 < n and w[i + 1] in "pbtdkgcj":
             writer.anusvara(); i += 1; continue
         if w[i:i + 2] in _ONSET_CLUSTERS:
-            # clusters only ever pair c/g with a liquid (cl,cr,gl,gr), which never triggers the
-            # soft c/g rule, so the hard form is always correct here.
+            # c/g in a cluster is always written hard. That is right for cl/cr/gl/gr, but "sc" before e/i should be
+            # soft (scene), and this gives स्के instead: a known error.
             hard = {"c": "क", "g": "ग"}
             first, second = w[i], w[i + 1]
             writer.consonant(hard.get(first) or _CONSONANTS.get(first, first))
